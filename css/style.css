@@ -542,11 +542,17 @@ runway-section{--rw-c-stage: #ffffff; --rw-c-panel: #ffffff; --rw-c-text: #15141
 
 /* per-element custom props (moved from inline style attributes) */
 .rw__figure{--rw-ar:.5625}
-.rw__hero[data-index="0"] .rw__pin[data-rw-pin="1"]{--pi:1;left:47%;top:27%}
-.rw__hero:not([data-index="0"]) .rw__pin[data-rw-pin="1"]{--pi:1;left:50%;top:28%}
-.rw__pin[data-rw-pin="2"]{--pi:2;left:48%;top:58%}
-.rw__hero[data-index="0"] .rw__pin[data-rw-pin="3"]{--pi:3;left:45%;top:96%}
-.rw__hero:not([data-index="0"]) .rw__pin[data-rw-pin="3"]{--pi:3;left:45%;top:88%}
+/* pin coordinates per look, as percentages of the model image (pins live in .rw__art with the photo,
+   so one set of values works for the runway hero and the look-popup clone alike) */
+.rw__hero[data-index="0"],.rw__lb-model[data-index="0"]{--rw-p1x:49%;--rw-p1y:30%;--rw-p2x:50%;--rw-p2y:57%;--rw-p3x:45%;--rw-p3y:95.5%}
+.rw__hero[data-index="1"],.rw__lb-model[data-index="1"]{--rw-p1x:50%;--rw-p1y:30%;--rw-p2x:49%;--rw-p2y:57%;--rw-p3x:60%;--rw-p3y:96.5%}
+.rw__hero[data-index="2"],.rw__lb-model[data-index="2"]{--rw-p1x:50%;--rw-p1y:31%;--rw-p2x:50%;--rw-p2y:58%;--rw-p3x:45%;--rw-p3y:96%}
+.rw__hero[data-index="3"],.rw__lb-model[data-index="3"]{--rw-p1x:49%;--rw-p1y:32%;--rw-p2x:48%;--rw-p2y:60%;--rw-p3x:38%;--rw-p3y:95.5%}
+.rw__hero[data-index="4"],.rw__lb-model[data-index="4"]{--rw-p1x:50%;--rw-p1y:31%;--rw-p2x:51%;--rw-p2y:60%;--rw-p3x:47%;--rw-p3y:96%}
+.rw__hero[data-index="5"],.rw__lb-model[data-index="5"]{--rw-p1x:51%;--rw-p1y:33%;--rw-p2x:52%;--rw-p2y:59%;--rw-p3x:40%;--rw-p3y:96%}
+.rw__pin[data-rw-pin="1"]{--pi:1;left:var(--rw-p1x,50%);top:var(--rw-p1y,29%)}
+.rw__pin[data-rw-pin="2"]{--pi:2;left:var(--rw-p2x,49%);top:var(--rw-p2y,58%)}
+.rw__pin[data-rw-pin="3"]{--pi:3;left:var(--rw-p3x,45%);top:var(--rw-p3y,96%)}
 .rw__item[data-rw-card="1"]{--i:1}
 .rw__item[data-rw-card="2"]{--i:2}
 .rw__item[data-rw-card="3"]{--i:3}

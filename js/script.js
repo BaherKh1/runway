@@ -343,6 +343,7 @@ window.RunwayBag = (() => {
           fig.querySelectorAll('img[data-model-image]').forEach(window.decodeRunwayImage);
           wrap.appendChild(fig);
           wrap.style.setProperty('--rw-foot', getComputedStyle(hero).getPropertyValue('--rw-foot').trim() || '0');
+          wrap.dataset.index = hero.dataset.index;
           this.lbStage.replaceChildren(wrap);
           this.lbModel = wrap;
           const no = this.index + 1;
