@@ -340,7 +340,20 @@ window.RunwayBag = (() => {
           const fig = src.cloneNode(true);
           fig.querySelectorAll('[data-rw-zoom]').forEach((x) => x.remove());
           fig.querySelectorAll('[data-rw-pin]').forEach((p) => { p.tabIndex = 0; p.classList.remove('is-hot'); });
-          fig.querySelectorAll('img').forEach((im) => im.setAttribute('loading', 'eager'));
+          // move the live, already-decoded model image from the (hidden) runway figure into the clone instead of
+          // cloning the <img>: a cloned image re-runs srcset loading and stays blank for a frame, which showed as a
+          // flicker on open. The image is put back in its hero when the popup is torn down.
+          const liveImgs = [...src.querySelectorAll('img[data-model-image]')];
+          const slots = [...fig.querySelectorAll('img[data-model-image]')];
+          this.lbImgs = [];
+          liveImgs.forEach((im, i) => {
+            const slot = slots[i];
+            if (!slot) return;
+            this.lbImgs.push({ el: im, parent: im.parentNode, next: im.nextSibling });
+            slot.replaceWith(im);
+          });
+          const ar = parseFloat(getComputedStyle(src).getPropertyValue('--rw-ar')) || 0.353;
+          wrap.style.setProperty('--rw-model-h', this.zoomHeight(ar) + 'px');
           fig.querySelectorAll('img[data-model-image]').forEach(window.decodeRunwayImage);
           wrap.appendChild(fig);
           wrap.style.setProperty('--rw-foot', getComputedStyle(hero).getPropertyValue('--rw-foot').trim() || '0');
@@ -385,10 +398,24 @@ window.RunwayBag = (() => {
         if (this.zoomed) return;
         clearTimeout(this._zoomT);
         this._zoomT = null;
+        if (this.lbImgs) {
+          this.lbImgs.forEach(({ el, parent, next }) => {
+            if (!parent || !parent.isConnected) return;
+            if (next && next.parentNode === parent) parent.insertBefore(el, next);
+            else parent.appendChild(el);
+          });
+          this.lbImgs = null;
+        }
         this.lbModel = null;
         this.lbSrc = null;
         if (this.lbStage) this.lbStage.replaceChildren();
         this.classList.remove('rw--closing', 'rw--zoom');
+      }
+
+      // popup model height for a given figure aspect ratio
+      zoomHeight(ar) {
+        const r = this.lbStage.getBoundingClientRect();
+        return Math.round(Math.max(160, Math.min(r.height, r.width / ar)));
       }
 
       // the popup model is as tall as the popup allows
@@ -397,10 +424,7 @@ window.RunwayBag = (() => {
         if (!wrap) return;
         const fig = wrap.querySelector('.rw__figure');
         const ar = parseFloat(getComputedStyle(fig).getPropertyValue('--rw-ar')) || 0.353;
-        const r = this.lbStage.getBoundingClientRect();
-        const h = Math.max(160, Math.min(r.height, r.width / ar));
-        wrap.style.setProperty('--rw-model-h', Math.round(h) + 'px');
-        fig.querySelectorAll('img').forEach((im) => { im.sizes = Math.round(h * ar) + 'px'; });
+        wrap.style.setProperty('--rw-model-h', this.zoomHeight(ar) + 'px');
       }
 
       // FLIP: the popup model grows out of (and shrinks back into) the model on the runway
