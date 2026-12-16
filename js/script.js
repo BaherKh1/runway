@@ -365,29 +365,30 @@ window.RunwayBag = (() => {
           this.clearHot();
           const hadFocus = this.lb.contains(document.activeElement);
           const src = this.lbSrc || (this.front || this.heroes[this.index]).querySelector('.rw__figure');
-          if (this.lbModel && src) this.flip(this.lbModel, src, false);
-          this.classList.remove('rw--zoom');
           this.lb.setAttribute('aria-hidden', 'true');
-          // once the clone has shrunk back into the runway it is removed; moving to another look ends it sooner
-          this._zoomT = setTimeout(() => this.resetZoom(), this.reduce ? 0 : 950);
+          this.classList.remove('rw--zoom');
+          // the opaque backdrop stays up while the clone shrinks back onto its runway figure; the runway is revealed in
+          // one step at the end, so nothing on the page shows through behind the zooming model. Moving to another look
+          // (or a drag / scroll) ends the close at once.
+          this.classList.add('rw--closing');
+          if (this.lbModel && src && this.flip(this.lbModel, src, false)) {
+            this._zoomT = setTimeout(() => this.resetZoom(), 950);
+          } else {
+            this.resetZoom();   // reduced motion / nothing to animate: hand straight back to the runway
+          }
           if (hadFocus) this.stage.focus({ preventScroll: true });
         }
       }
 
-      // remove the popup clone. snap = the shopper already moved on, so skip the fade tails and show the runway at once
-      resetZoom(snap) {
+      // put the runway back and remove the popup clone in one step (no cross-fade behind the model)
+      resetZoom() {
         if (this.zoomed) return;
-        const closing = !!(this._zoomT || this.lbModel);
         clearTimeout(this._zoomT);
         this._zoomT = null;
         this.lbModel = null;
         this.lbSrc = null;
         if (this.lbStage) this.lbStage.replaceChildren();
-        this.classList.remove('rw--lb-skip');
-        if (!snap || !closing) return;
-        this.classList.add('rw--lb-skip');
-        void this.offsetWidth;
-        requestAnimationFrame(() => this.classList.remove('rw--lb-skip'));
+        this.classList.remove('rw--closing', 'rw--zoom');
       }
 
       // the popup model is as tall as the popup allows
@@ -404,12 +405,18 @@ window.RunwayBag = (() => {
 
       // FLIP: the popup model grows out of (and shrinks back into) the model on the runway
       flip(wrap, src, opening) {
-        if (this.reduce) return;
+        if (this.reduce) return false;
         const fig = wrap.querySelector('.rw__figure');
         const a = src.getBoundingClientRect();
-        const b = fig.getBoundingClientRect();
-        if (!a.height || !b.height) return;
-        const at = `translate3d(${(a.left - b.left).toFixed(1)}px,${(a.bottom - b.bottom).toFixed(1)}px,0) scale(${(a.height / b.height).toFixed(4)})`;
+        // rest layout box of the clone, read from offsets so a close during the opening grow still targets the real
+        // figure instead of the wrapper's mid-transition rect
+        const host = wrap.offsetParent || this.lbStage;
+        const o = host.getBoundingClientRect();
+        const left = o.left + wrap.offsetLeft + fig.offsetLeft;
+        const bottom = o.top + wrap.offsetTop + fig.offsetTop + fig.offsetHeight;
+        const h = fig.offsetHeight;
+        if (!a.height || !h) return false;
+        const at = `translate3d(${(a.left - left).toFixed(1)}px,${(a.bottom - bottom).toFixed(1)}px,0) scale(${(a.height / h).toFixed(4)})`;
         wrap.style.transformOrigin = '0 100%';
         if (opening) {
           wrap.style.transition = 'none';
@@ -420,6 +427,7 @@ window.RunwayBag = (() => {
         } else {
           wrap.style.transform = at;
         }
+        return true;
       }
 
       /* ---------------- variant pickers: inline on desktop, a bottom sheet on phones ----------------
@@ -701,7 +709,7 @@ window.RunwayBag = (() => {
         this.target = p;
         const i = clamp(Math.round(p), 0, this.n - 1);
         if (i !== this.index) this.setIndex(i);
-        else if (Math.abs(p - i) > 0.02) this.resetZoom(true);   // the scrub started moving: drop a closing popup clone
+        else if (Math.abs(p - i) > 0.02) this.resetZoom();   // the scrub started moving: drop a closing popup clone
         this.kick();
         clearTimeout(this.snapT);
         if (this.dataset.snap === 'true') {
@@ -775,7 +783,7 @@ window.RunwayBag = (() => {
         });
         if (!changed) return;
         if (this.zoomed && !opts.silent) this.zoom(false);
-        this.resetZoom(true);   // a closing popup clone must never linger over the incoming look
+        this.resetZoom();   // a closing popup clone must never linger over the incoming look
         if (this.mobile && !opts.silent) this.closePickers();
         this.style.setProperty('--rw-progress', ((i + 1) / this.n).toFixed(3));
 
@@ -982,7 +990,7 @@ window.RunwayBag = (() => {
             if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
               this.dragging = true;
               this.classList.add('is-dragging');
-              this.resetZoom(true);   // dragging the ring ends any closing popup animation
+              this.resetZoom();   // dragging the ring ends any closing popup animation
               try { this.stage.setPointerCapture(e.pointerId); } catch (_) {}
             } else if (Math.abs(dy) > 10) { this.drag = null; return; }
             else return;

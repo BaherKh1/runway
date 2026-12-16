@@ -439,13 +439,18 @@
   .rw__zoom{position:absolute;inset:0;z-index:1;margin:0;padding:0;border:0;background:none;cursor:zoom-in;border-radius:24px;-webkit-tap-highlight-color:transparent}
   .rw__zoom:focus-visible{outline:2px solid var(--rw-accent);outline-offset:6px}
   runway-section.rw--popup .rw__hero .rw__pins{display:none!important}
-  .rw__actors,.rw__heroes,.rw__head,.rw__walk{transition:opacity .7s var(--rw-ease) .2s}
-  runway-section.rw--zoom .rw__actors,runway-section.rw--zoom .rw__heroes,runway-section.rw--zoom .rw__head,runway-section.rw--zoom .rw__walk{opacity:0;pointer-events:none;transition:opacity .35s ease}
-  .rw__lb{position:absolute;inset:0;z-index:40;visibility:hidden;pointer-events:none;transition:visibility 0s linear .95s}
-  runway-section.rw--zoom .rw__lb{visibility:visible;pointer-events:auto;transition:none}
-  .rw__lb::before{content:"";position:absolute;inset:0;background:var(--rw-stage);opacity:0;transition:opacity .6s var(--rw-ease) .15s}
-  runway-section.rw--zoom .rw__lb::before{opacity:1;transition:opacity .45s ease}
+  /* the popup's opaque backdrop is up for the whole zoom-in and zoom-out: the runway is hidden in the same style step
+     the popup appears and only returns once the shrinking clone has landed back on its figure, so nothing from the
+     page (title, controls, queue models, the front hero) ever ghosts through behind the zooming model */
+  runway-section.rw--zoom .rw__actors,runway-section.rw--zoom .rw__heroes,runway-section.rw--zoom .rw__head,runway-section.rw--zoom .rw__walk,
+  runway-section.rw--closing .rw__actors,runway-section.rw--closing .rw__heroes,runway-section.rw--closing .rw__head,runway-section.rw--closing .rw__walk{opacity:0;pointer-events:none;transition:none}
+  .rw__lb{position:absolute;inset:0;z-index:40;visibility:hidden;pointer-events:none}
+  runway-section.rw--zoom .rw__lb,runway-section.rw--closing .rw__lb{visibility:visible;transition:none}
+  runway-section.rw--zoom .rw__lb{pointer-events:auto}
+  .rw__lb::before{content:"";position:absolute;inset:0;background:var(--rw-stage);opacity:0}
+  runway-section.rw--zoom .rw__lb::before,runway-section.rw--closing .rw__lb::before{opacity:1}
   .rw__lb-stage{position:absolute;inset:88px 48px 48px;display:flex;align-items:flex-end;justify-content:center;cursor:zoom-out}
+  runway-section.rw--closing .rw__lb-stage{cursor:default}
   .rw__lb-model{position:relative;flex:0 0 auto;cursor:default;transition:transform .95s var(--rw-ease)}
   runway-section.rw--zoom .rw__lb .rw__pins{opacity:1!important;visibility:visible!important;transition:none}
   runway-section.rw--zoom .rw__lb .rw__pin-dot{animation:rw-pin-in .9s var(--rw-ease-spring) backwards;animation-delay:calc(var(--pi,1) * 110ms + .6s)}
@@ -459,10 +464,6 @@
   .rw__lb-close:focus-visible{outline:2px solid var(--rw-accent);outline-offset:3px}
   .rw__lb-hint{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:var(--rw-label);letter-spacing:.2em;text-transform:uppercase;color:var(--rw-muted);pointer-events:none;opacity:0;transition:opacity .3s ease}
   runway-section.rw--zoom .rw__lb-hint{opacity:1;transition:opacity 1s var(--rw-ease) 1.1s}
-  /* the shopper moved on while the popup was still shrinking away: drop the closing animation, show the runway at once */
-  runway-section.rw--lb-skip .rw__lb{visibility:hidden;transition:none}
-  runway-section.rw--lb-skip .rw__lb::before,runway-section.rw--lb-skip .rw__lb-top,runway-section.rw--lb-skip .rw__lb-hint{opacity:0;transition:none}
-  runway-section.rw--lb-skip .rw__actors,runway-section.rw--lb-skip .rw__heroes,runway-section.rw--lb-skip .rw__head,runway-section.rw--lb-skip .rw__walk{opacity:1;transition:none}
   .rw__walk{display:none}
 
   @keyframes rw-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
