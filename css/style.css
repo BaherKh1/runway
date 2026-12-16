@@ -459,6 +459,10 @@
   .rw__lb-close:focus-visible{outline:2px solid var(--rw-accent);outline-offset:3px}
   .rw__lb-hint{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;font-size:var(--rw-label);letter-spacing:.2em;text-transform:uppercase;color:var(--rw-muted);pointer-events:none;opacity:0;transition:opacity .3s ease}
   runway-section.rw--zoom .rw__lb-hint{opacity:1;transition:opacity 1s var(--rw-ease) 1.1s}
+  /* the shopper moved on while the popup was still shrinking away: drop the closing animation, show the runway at once */
+  runway-section.rw--lb-skip .rw__lb{visibility:hidden;transition:none}
+  runway-section.rw--lb-skip .rw__lb::before,runway-section.rw--lb-skip .rw__lb-top,runway-section.rw--lb-skip .rw__lb-hint{opacity:0;transition:none}
+  runway-section.rw--lb-skip .rw__actors,runway-section.rw--lb-skip .rw__heroes,runway-section.rw--lb-skip .rw__head,runway-section.rw--lb-skip .rw__walk{opacity:1;transition:none}
   .rw__walk{display:none}
 
   @keyframes rw-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

@@ -325,12 +325,13 @@ window.RunwayBag = (() => {
       // the front model opens on her own, larger, with the piece dots; the product panel stays as it is
       zoom(open) {
         if (!this.lb || !this.lbStage || open === !!this.zoomed) return;
-        const hero = this.front || this.heroes[this.index];
-        const src = hero && hero.querySelector('.rw__figure');
-        if (!src) return;
         clearTimeout(this._zoomT);
         if (open) {
+          const hero = this.front || this.heroes[this.index];
+          const src = hero && hero.querySelector('.rw__figure');
+          if (!src) return;
           this.engage();
+          this.resetZoom();   // drop anything left over from a previous popup before building the new one
           this.clearHot();
           const wrap = document.createElement('div');
           wrap.className = 'rw__lb-model';
@@ -346,6 +347,7 @@ window.RunwayBag = (() => {
           wrap.dataset.index = hero.dataset.index;
           this.lbStage.replaceChildren(wrap);
           this.lbModel = wrap;
+          this.lbSrc = src;   // the runway figure this clone is tied to, even if the look changes before it closes
           const no = this.index + 1;
           const kicker = this.lb.querySelector('[data-rw-lb-kicker]');
           const name = this.lb.querySelector('[data-rw-lb-name]');
@@ -362,12 +364,30 @@ window.RunwayBag = (() => {
           this.zoomed = false;
           this.clearHot();
           const hadFocus = this.lb.contains(document.activeElement);
-          if (this.lbModel) this.flip(this.lbModel, src, false);
+          const src = this.lbSrc || (this.front || this.heroes[this.index]).querySelector('.rw__figure');
+          if (this.lbModel && src) this.flip(this.lbModel, src, false);
           this.classList.remove('rw--zoom');
           this.lb.setAttribute('aria-hidden', 'true');
-          this._zoomT = setTimeout(() => { if (!this.zoomed) { this.lbStage.replaceChildren(); this.lbModel = null; } }, 950);
+          // once the clone has shrunk back into the runway it is removed; moving to another look ends it sooner
+          this._zoomT = setTimeout(() => this.resetZoom(), this.reduce ? 0 : 950);
           if (hadFocus) this.stage.focus({ preventScroll: true });
         }
+      }
+
+      // remove the popup clone. snap = the shopper already moved on, so skip the fade tails and show the runway at once
+      resetZoom(snap) {
+        if (this.zoomed) return;
+        const closing = !!(this._zoomT || this.lbModel);
+        clearTimeout(this._zoomT);
+        this._zoomT = null;
+        this.lbModel = null;
+        this.lbSrc = null;
+        if (this.lbStage) this.lbStage.replaceChildren();
+        this.classList.remove('rw--lb-skip');
+        if (!snap || !closing) return;
+        this.classList.add('rw--lb-skip');
+        void this.offsetWidth;
+        requestAnimationFrame(() => this.classList.remove('rw--lb-skip'));
       }
 
       // the popup model is as tall as the popup allows
@@ -681,6 +701,7 @@ window.RunwayBag = (() => {
         this.target = p;
         const i = clamp(Math.round(p), 0, this.n - 1);
         if (i !== this.index) this.setIndex(i);
+        else if (Math.abs(p - i) > 0.02) this.resetZoom(true);   // the scrub started moving: drop a closing popup clone
         this.kick();
         clearTimeout(this.snapT);
         if (this.dataset.snap === 'true') {
@@ -754,6 +775,7 @@ window.RunwayBag = (() => {
         });
         if (!changed) return;
         if (this.zoomed && !opts.silent) this.zoom(false);
+        this.resetZoom(true);   // a closing popup clone must never linger over the incoming look
         if (this.mobile && !opts.silent) this.closePickers();
         this.style.setProperty('--rw-progress', ((i + 1) / this.n).toFixed(3));
 
@@ -960,6 +982,7 @@ window.RunwayBag = (() => {
             if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
               this.dragging = true;
               this.classList.add('is-dragging');
+              this.resetZoom(true);   // dragging the ring ends any closing popup animation
               try { this.stage.setPointerCapture(e.pointerId); } catch (_) {}
             } else if (Math.abs(dy) > 10) { this.drag = null; return; }
             else return;
